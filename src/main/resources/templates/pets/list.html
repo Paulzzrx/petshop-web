@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pets')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('pets')}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Pets</h1>
+        <a class="btn btn-brand" th:href="@{/pets/new}">New pet</a>
+    </div>
+
+    <form th:action="@{/pets}" method="get" class="row g-2 mb-3">
+        <div class="col-sm-8 col-md-6">
+            <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Search by pet name">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Search</button>
+            <a th:if="${!#strings.isEmpty(q)}" th:href="@{/pets}" class="btn btn-link">Clear</a>
+        </div>
+    </form>
+
+    <div class="card">
+        <div th:if="${page.isEmpty()}" class="card-body text-muted">No pets found.</div>
+        <div th:unless="${page.isEmpty()}" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Species</th>
+                    <th>Breed</th>
+                    <th>Age</th>
+                    <th>Weight</th>
+                    <th>Tutor</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="pet : ${page.content}">
+                    <td class="fw-semibold" th:text="${pet.name}">Thor</td>
+                    <td><span class="badge species-badge" th:text="${pet.species.label}">Dog</span></td>
+                    <td th:text="${pet.breed} ?: '—'">Beagle</td>
+                    <td th:text="${pet.ageInYears != null} ? ${pet.ageInYears} + ' y' : '—'">3 y</td>
+                    <td th:text="${pet.weightKg != null} ? ${pet.weightKg} + ' kg' : '—'">10 kg</td>
+                    <td><a th:href="@{/tutors/{id}(id=${pet.tutor.id})}" th:text="${pet.tutor.name}">Ana</a></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/appointments/new(petId=${pet.id})}">Book</a>
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/pets/{id}/edit(id=${pet.id})}">Edit</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav th:replace="~{fragments/layout :: pager(${page}, '/pets?q=' + ${#uris.escapeQueryParam(q)})}"></nav>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Log in')}"></head>
+<body class="login-page">
+<main class="d-flex align-items-center justify-content-center min-vh-100 px-3">
+    <div class="card login-card shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <img th:src="@{/img/paw.svg}" alt="" width="56" height="56" class="login-logo mb-3">
+                <h1 class="h4 mb-1">Happy Paws</h1>
+                <p class="text-muted mb-0">Pet shop management</p>
+            </div>
+
+            <!-- Spring Security redirects to /login?error when the password is wrong -->
+            <div th:if="${param.error}" class="alert alert-danger py-2" role="alert">
+                Invalid username or password.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success py-2" role="alert">
+                You have been logged out.
+            </div>
+
+            <!-- POST /login is processed by Spring Security; th:action adds the CSRF token -->
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" autocomplete="username"
+                           required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-brand w-100">Log in</button>
+            </form>
+
+            <div class="demo-hint mt-4 small">
+                <strong>Demo only</strong> — seeded users:<br>
+                <code>admin</code> / <code>admin123</code> (ADMIN) ·
+                <code>staff</code> / <code>staff123</code> (STAFF)
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

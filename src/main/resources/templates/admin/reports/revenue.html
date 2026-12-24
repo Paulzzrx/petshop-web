@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Revenue report')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('reports')}"></nav>
+
+<main class="container py-4">
+    <div class="mb-3">
+        <h1 class="h3 mb-0">Revenue per month</h1>
+        <p class="text-muted small mb-0">Only appointments marked as <strong>done</strong> count. Prices are the ones charged at booking time.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="stat-label">Total revenue</div>
+                    <div class="stat-value" th:text="'$' + ${#numbers.formatDecimal(grandTotal, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="stat-label">Done appointments</div>
+                    <div class="stat-value" th:text="${totalAppointments}">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div th:if="${rows.isEmpty()}" class="card-body text-muted">No completed appointments yet.</div>
+        <div th:unless="${rows.isEmpty()}" class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Month</th>
+                    <th class="text-end">Appointments</th>
+                    <th class="text-end">Revenue</th>
+                    <th class="w-50"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${rows}">
+                    <td class="fw-semibold" th:text="${#temporals.format(row.month.atDay(1), 'MMMM yyyy')}">January 2026</td>
+                    <td class="text-end" th:text="${row.appointments}">3</td>
+                    <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(row.total, 1, 'COMMA', 2, 'POINT')}">$100.00</td>
+                    <td>
+                        <div class="revenue-bar-track">
+                            <div class="revenue-bar" th:style="'width:' + ${row.total * 100 / maxTotal} + '%'"></div>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${tutorForm.id == null} ? 'New tutor' : 'Edit tutor')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('tutors')}"></nav>
+
+<main class="container py-4 form-page">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/tutors}">Tutors</a></li>
+            <li class="breadcrumb-item active" th:text="${tutorForm.id == null} ? 'New' : 'Edit'">New</li>
+        </ol>
+    </nav>
+    <h1 class="h3 mb-3" th:text="${tutorForm.id == null} ? 'New tutor' : 'Edit tutor'">New tutor</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <!-- th:object binds the form to the TutorForm; th:field fills name/id/value and keeps typed values -->
+            <form th:object="${tutorForm}" method="post" novalidate
+                  th:action="${tutorForm.id == null} ? @{/tutors} : @{/tutors/{id}(id=${tutorForm.id})}">
+                <div th:replace="~{fragments/layout :: globalErrors}"></div>
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name *</label>
+                    <input type="text" th:field="*{name}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{name}">Name error</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="phone" class="form-label">Phone *</label>
+                        <input type="tel" th:field="*{phone}" class="form-control" th:errorclass="is-invalid"
+                               placeholder="(11) 98765-4321">
+                        <div class="invalid-feedback" th:errors="*{phone}">Phone error</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{email}">Email error</div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="address" class="form-label">Address</label>
+                    <input type="text" th:field="*{address}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{address}">Address error</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-brand">Save</button>
+                    <a class="btn btn-outline-secondary"
+                       th:href="${tutorForm.id == null} ? @{/tutors} : @{/tutors/{id}(id=${tutorForm.id})}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${serviceTypeForm.id == null} ? 'New service' : 'Edit service')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('services')}"></nav>
+
+<main class="container py-4 form-page">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/services}">Services</a></li>
+            <li class="breadcrumb-item active" th:text="${serviceTypeForm.id == null} ? 'New' : 'Edit'">New</li>
+        </ol>
+    </nav>
+    <h1 class="h3 mb-3" th:text="${serviceTypeForm.id == null} ? 'New service' : 'Edit service'">New service</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:object="${serviceTypeForm}" method="post" novalidate
+                  th:action="${serviceTypeForm.id == null} ? @{/admin/services} : @{/admin/services/{id}(id=${serviceTypeForm.id})}">
+                <div th:replace="~{fragments/layout :: globalErrors}"></div>
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name *</label>
+                    <input type="text" th:field="*{name}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{name}">Name error</div>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <input type="text" th:field="*{description}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{description}">Description error</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="price" class="form-label">Price ($) *</label>
+                        <input type="number" step="0.01" min="0" th:field="*{price}" class="form-control"
+                               th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{price}">Price error</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="durationMinutes" class="form-label">Duration (minutes) *</label>
+                        <input type="number" step="5" min="10" th:field="*{durationMinutes}" class="form-control"
+                               th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{durationMinutes}">Duration error</div>
+                    </div>
+                </div>
+                <div class="form-check mb-4">
+                    <input type="checkbox" th:field="*{active}" class="form-check-input">
+                    <label class="form-check-label" th:for="${#ids.prev('active')}">Active (can be booked)</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-brand">Save</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/services}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

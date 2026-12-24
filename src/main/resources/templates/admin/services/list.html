@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Services')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('services')}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-0">Services &amp; prices</h1>
+            <p class="text-muted small mb-0">Inactive services cannot be booked but stay in old appointments.</p>
+        </div>
+        <a class="btn btn-brand" th:href="@{/admin/services/new}">New service</a>
+    </div>
+
+    <div class="card">
+        <div th:if="${serviceTypes.isEmpty()}" class="card-body text-muted">No services yet.</div>
+        <div th:unless="${serviceTypes.isEmpty()}" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th class="text-end">Price</th>
+                    <th class="text-end">Duration</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${serviceTypes}">
+                    <td class="fw-semibold" th:text="${s.name}">Bath</td>
+                    <td class="text-muted" th:text="${s.description} ?: '—'">Description</td>
+                    <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(s.price, 1, 'COMMA', 2, 'POINT')}">$60.00</td>
+                    <td class="text-end" th:text="${s.durationMinutes} + ' min'">60 min</td>
+                    <td>
+                        <span th:if="${s.active}" class="badge status-badge status-done">Active</span>
+                        <span th:unless="${s.active}" class="badge status-badge status-canceled">Inactive</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/services/{id}/edit(id=${s.id})}">Edit</a>
+                        <form th:action="@{/admin/services/{id}/delete(id=${s.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Delete this service?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

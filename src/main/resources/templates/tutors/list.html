@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tutors')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('tutors')}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Tutors</h1>
+        <a class="btn btn-brand" th:href="@{/tutors/new}">New tutor</a>
+    </div>
+
+    <!-- A GET form: the search term goes in the URL (?q=...), so it can be bookmarked -->
+    <form th:action="@{/tutors}" method="get" class="row g-2 mb-3">
+        <div class="col-sm-8 col-md-6">
+            <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Search by name or phone">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Search</button>
+            <a th:if="${!#strings.isEmpty(q)}" th:href="@{/tutors}" class="btn btn-link">Clear</a>
+        </div>
+    </form>
+
+    <div class="card">
+        <div th:if="${page.isEmpty()}" class="card-body text-muted">No tutors found.</div>
+        <div th:unless="${page.isEmpty()}" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th class="text-center">Pets</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tutor : ${page.content}">
+                    <td><a class="fw-semibold" th:href="@{/tutors/{id}(id=${tutor.id})}" th:text="${tutor.name}">Ana</a></td>
+                    <td th:text="${tutor.phone}">(11) 99999-0000</td>
+                    <td th:text="${tutor.email} ?: '—'">ana@example.com</td>
+                    <td class="text-center" th:text="${tutor.pets.size()}">1</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/tutors/{id}(id=${tutor.id})}">View</a>
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/tutors/{id}/edit(id=${tutor.id})}">Edit</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav th:replace="~{fragments/layout :: pager(${page}, '/tutors?q=' + ${#uris.escapeQueryParam(q)})}"></nav>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

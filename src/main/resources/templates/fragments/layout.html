@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  Shared pieces of every page (like _Layout.cshtml + partial views in ASP.NET).
+  A page pulls them in with th:replace="~{fragments/layout :: head('Title')}".
+-->
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Happy Paws'">Happy Paws</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/paw.svg}">
+    <!-- Bootstrap comes from the WebJar inside our own jar: no CDN -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<nav th:fragment="navbar(active)" class="navbar navbar-expand-lg navbar-dark app-navbar">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <img th:src="@{/img/paw.svg}" alt="" width="28" height="28">
+            <span>Happy Paws</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'tutors'} ? 'active'" th:href="@{/tutors}">Tutors</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'pets'} ? 'active'" th:href="@{/pets}">Pets</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'appointments'} ? 'active'" th:href="@{/appointments}">Appointments</a>
+                </li>
+                <!-- Only rendered for admins. The URL itself is also protected in SecurityConfig. -->
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <li class="nav-item nav-divider d-none d-lg-block"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'services'} ? 'active'" th:href="@{/admin/services}">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}">Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'reports'} ? 'active'" th:href="@{/admin/reports/revenue}">Revenue</a>
+                    </li>
+                </th:block>
+            </ul>
+            <div class="d-flex align-items-center gap-3">
+                <span class="navbar-text small">
+                    <span sec:authentication="name">user</span>
+                    <span sec:authorize="hasRole('ADMIN')" class="badge role-badge">ADMIN</span>
+                    <span sec:authorize="hasRole('STAFF')" class="badge role-badge">STAFF</span>
+                </span>
+                <!-- Logout must be a POST (with the CSRF token that th:action adds) -->
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Flash messages set with RedirectAttributes.addFlashAttribute(...) -->
+<div th:fragment="flash">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}">Saved.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}">Something went wrong.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</div>
+
+<!-- Form-level errors (BindingResult.reject(...)), used inside a th:object form -->
+<div th:fragment="globalErrors" th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger" role="alert">
+    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+</div>
+
+<!-- Status badge for an appointment -->
+<span th:fragment="status(status)" class="badge status-badge"
+      th:classappend="${status.name() == 'DONE'} ? 'status-done' : (${status.name() == 'CANCELED'} ? 'status-canceled' : 'status-scheduled')"
+      th:text="${#strings.capitalize(#strings.toLowerCase(status.name()))}">Scheduled</span>
+
+<!-- Pagination for a Spring Data Page. baseUrl may already contain query parameters. -->
+<nav th:fragment="pager(page, baseUrl)" th:if="${page.totalPages > 1}" aria-label="Pagination"
+     class="d-flex justify-content-between align-items-center mt-3">
+    <small class="text-muted"
+           th:text="|Page ${page.number + 1} of ${page.totalPages} · ${page.totalElements} records|">Page 1 of 2</small>
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+            <a class="page-link" th:href="@{${baseUrl}(page=${page.number - 1})}">Previous</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+            th:classappend="${i == page.number} ? 'active'">
+            <a class="page-link" th:href="@{${baseUrl}(page=${i})}" th:text="${i + 1}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+            <a class="page-link" th:href="@{${baseUrl}(page=${page.number + 1})}">Next</a>
+        </li>
+    </ul>
+</nav>
+
+<th:block th:fragment="footer">
+    <footer class="app-footer text-center text-muted small py-4">
+        Happy Paws Pet Shop · demo project built with Spring Boot, Thymeleaf and Bootstrap
+    </footer>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</th:block>
+
+</body>
+</html>

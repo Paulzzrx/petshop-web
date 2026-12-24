@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('users')}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-0">Users</h1>
+            <p class="text-muted small mb-0">People who can log in. Disabled users cannot log in.</p>
+        </div>
+        <a class="btn btn-brand" th:href="@{/admin/users/new}">New user</a>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td class="fw-semibold" th:text="${u.username}">staff</td>
+                    <td><span class="badge species-badge" th:text="${u.role}">STAFF</span></td>
+                    <td>
+                        <span th:if="${u.enabled}" class="badge status-badge status-done">Enabled</span>
+                        <span th:unless="${u.enabled}" class="badge status-badge status-canceled">Disabled</span>
+                    </td>
+                    <td class="text-end">
+                        <!-- No button for yourself: you cannot disable your own account -->
+                        <form th:unless="${u.username == #authentication.name}"
+                              th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${u.enabled} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                    th:text="${u.enabled} ? 'Disable' : 'Enable'">Disable</button>
+                        </form>
+                        <span th:if="${u.username == #authentication.name}" class="small text-muted">(you)</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Appointments')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('appointments')}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Appointments</h1>
+        <a class="btn btn-brand" th:href="@{/appointments/new}">Book appointment</a>
+    </div>
+
+    <form th:action="@{/appointments}" method="get" class="row g-2 align-items-center mb-3">
+        <div class="col-auto">
+            <input type="date" name="date" th:value="${date}" class="form-control" aria-label="Day">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Filter</button>
+            <a class="btn btn-link" th:href="@{/appointments(date=${#temporals.createToday()})}">Today</a>
+            <a class="btn btn-link" th:href="@{/appointments}">All days</a>
+        </div>
+        <div class="col text-muted small text-end" th:if="${date != null}"
+             th:text="'Showing ' + ${#temporals.format(date, 'EEEE, MMMM d, yyyy')}">Showing today</div>
+    </form>
+
+    <div class="card">
+        <div th:if="${page.isEmpty()}" class="card-body text-muted">No appointments found.</div>
+        <div th:unless="${page.isEmpty()}" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Pet</th>
+                    <th>Tutor</th>
+                    <th>Service</th>
+                    <th class="text-end">Price</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${page.content}">
+                    <td th:text="${#temporals.format(a.startAt, 'yyyy-MM-dd')}">2026-01-01</td>
+                    <td class="fw-semibold" th:text="${#temporals.format(a.startAt, 'HH:mm')}">09:00</td>
+                    <td th:text="${a.pet.name}">Thor</td>
+                    <td><a th:href="@{/tutors/{id}(id=${a.pet.tutor.id})}" th:text="${a.pet.tutor.name}">Ana</a></td>
+                    <td>
+                        <span th:text="${a.serviceType.name}">Bath</span>
+                        <div class="small text-muted" th:if="${a.notes}" th:text="${a.notes}">note</div>
+                    </td>
+                    <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(a.price, 1, 'COMMA', 2, 'POINT')}">$60.00</td>
+                    <td><span th:replace="~{fragments/layout :: status(${a.status})}"></span></td>
+                    <td class="text-end text-nowrap">
+                        <th:block th:if="${a.status.name() == 'SCHEDULED'}">
+                            <form th:action="@{/appointments/{id}/done(id=${a.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Done</button>
+                            </form>
+                            <form th:action="@{/appointments/{id}/cancel(id=${a.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                        onclick="return confirm('Cancel this appointment?')">Cancel</button>
+                            </form>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav th:replace="~{fragments/layout :: pager(${page}, '/appointments?date=' + ${date != null ? date : ''})}"></nav>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

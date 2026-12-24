@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${tutor.name})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('tutors')}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/tutors}">Tutors</a></li>
+            <li class="breadcrumb-item active" th:text="${tutor.name}">Ana</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0" th:text="${tutor.name}">Ana</h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" th:href="@{/tutors/{id}/edit(id=${tutor.id})}">Edit</a>
+            <form th:action="@{/tutors/{id}/delete(id=${tutor.id})}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-danger"
+                        onclick="return confirm('Delete this tutor?')">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header"><h2 class="h6 mb-0">Contact</h2></div>
+                <div class="card-body">
+                    <dl class="mb-0">
+                        <dt>Phone</dt>
+                        <dd th:text="${tutor.phone}">(11) 99999-0000</dd>
+                        <dt>Email</dt>
+                        <dd th:text="${tutor.email} ?: '—'">ana@example.com</dd>
+                        <dt>Address</dt>
+                        <dd class="mb-0" th:text="${tutor.address} ?: '—'">Rua A, 1</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h6 mb-0">Pets</h2>
+                    <a class="btn btn-sm btn-brand" th:href="@{/pets/new(tutorId=${tutor.id})}">Add pet</a>
+                </div>
+                <div th:if="${tutor.pets.isEmpty()}" class="card-body text-muted">No pets yet.</div>
+                <div th:unless="${tutor.pets.isEmpty()}" class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Species</th>
+                            <th>Breed</th>
+                            <th>Age</th>
+                            <th>Weight</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="pet : ${tutor.pets}">
+                            <td class="fw-semibold" th:text="${pet.name}">Thor</td>
+                            <td th:text="${pet.species.label}">Dog</td>
+                            <td th:text="${pet.breed} ?: '—'">Beagle</td>
+                            <td th:text="${pet.ageInYears != null} ? ${pet.ageInYears} + ' y' : '—'">3 y</td>
+                            <td th:text="${pet.weightKg != null} ? ${pet.weightKg} + ' kg' : '—'">10 kg</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" th:href="@{/appointments/new(petId=${pet.id})}">Book</a>
+                                <a class="btn btn-sm btn-outline-secondary" th:href="@{/pets/{id}/edit(id=${pet.id})}">Edit</a>
+                                <form th:action="@{/pets/{id}/delete(id=${pet.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Delete this pet?')">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

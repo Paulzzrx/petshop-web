@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book appointment')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('appointments')}"></nav>
+
+<main class="container py-4 form-page">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/appointments}">Appointments</a></li>
+            <li class="breadcrumb-item active">Book</li>
+        </ol>
+    </nav>
+    <h1 class="h3 mb-3">Book appointment</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/appointments}" th:object="${appointmentForm}" method="post" novalidate>
+                <!-- Business rule errors (e.g. slot already booked) appear here -->
+                <div th:replace="~{fragments/layout :: globalErrors}"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="petId" class="form-label">Pet *</label>
+                        <select th:field="*{petId}" class="form-select" th:errorclass="is-invalid">
+                            <option value="">Choose...</option>
+                            <option th:each="p : ${pets}" th:value="${p.id}"
+                                    th:text="${p.name} + ' (' + ${p.species.label} + ') — ' + ${p.tutor.name}">Thor</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{petId}">Pet error</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="serviceTypeId" class="form-label">Service *</label>
+                        <select th:field="*{serviceTypeId}" class="form-select" th:errorclass="is-invalid">
+                            <option value="">Choose...</option>
+                            <option th:each="s : ${serviceTypes}" th:value="${s.id}"
+                                    th:text="${s.name} + ' — $' + ${#numbers.formatDecimal(s.price, 1, 'COMMA', 2, 'POINT')} + ' · ' + ${s.durationMinutes} + ' min'">Bath</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{serviceTypeId}">Service error</div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="date" class="form-label">Date *</label>
+                        <input type="date" th:field="*{date}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{date}">Date error</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="time" class="form-label">Time *</label>
+                        <select th:field="*{time}" class="form-select" th:errorclass="is-invalid">
+                            <option value="">Choose...</option>
+                            <option th:each="slot : ${timeSlots}" th:value="${#temporals.format(slot, 'HH:mm')}"
+                                    th:text="${#temporals.format(slot, 'HH:mm')}">09:00</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{time}">Time error</div>
+                        <div class="form-text">One appointment per 30-minute slot.</div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="notes" class="form-label">Notes</label>
+                    <textarea th:field="*{notes}" rows="2" class="form-control" th:errorclass="is-invalid"
+                              placeholder="Allergies, behaviour, special requests..."></textarea>
+                    <div class="invalid-feedback" th:errors="*{notes}">Notes error</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-brand">Book</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/appointments}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

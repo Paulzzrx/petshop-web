@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="login-page">
+<main class="d-flex align-items-center justify-content-center min-vh-100 px-3">
+    <div class="card login-card shadow-sm text-center">
+        <div class="card-body p-5">
+            <div class="error-code" th:text="${status}">500</div>
+            <h1 class="h4">Something went wrong</h1>
+            <p class="text-muted">Please try again. If it keeps happening, check the server log.</p>
+            <a class="btn btn-brand" th:href="@{/}">Back to dashboard</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>
